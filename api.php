@@ -18,6 +18,9 @@ switch($endpoint){
 	case 'card':
 		require_once './api_endpoint/card.php';
 		break;
+	case 'category':
+		require_once './api_endpoint/category.php';
+		break;
 }
 
 echo json_encode($JSON,JSON_FORCE_OBJECT);

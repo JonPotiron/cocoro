@@ -393,7 +393,7 @@ class Image {
 	}
 
 	/**
-	 * Dirzetcly from https://stackoverflow.com/a/20440417
+	 * Directly from https://stackoverflow.com/a/20440417
 	 */
 	public static function hsl_to_rgb(array $hsl): array
 	{

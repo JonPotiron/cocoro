@@ -272,7 +272,185 @@
 				});
 			});
 		}
-		
+
+		// Categories
+		const category_data_node = document.getElementById('category_data');
+		const category_form = document.querySelector('form[name="category_form"]');
+		if(category_data_node && category_form){
+			let category_data = JSON.parse(category_data_node.textContent);
+			const category_input = category_form.querySelector('input[name="category_name"]');
+			const category_card_id_input = category_form.querySelector('input[name="card_id"]');
+			const category_list = category_form.querySelector('.category_list');
+			const category_colors = category_form.querySelector('.category_colors');
+			const category_error = category_form.querySelector('.utils_error');
+			const category_submit_button = category_form.querySelector('button[name="submit_category"]');
+			const plus_svg = category_submit_button.innerHTML;
+			const check_svg = '<svg width="256" height="256" version="1.1" viewBox="0 0 256 256" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="m121.86 182.27 88.035-88.035-20.506-20.506-67.529 67.529-39.244-39.244-20.506 20.506 39.244 39.244z" /></svg>';
+
+			let get_card_category = function(card_id){
+				const category_id = category_data.cards[card_id];
+				const category = category_data.categories[category_id];
+				if(!category){
+					return null;
+				}
+				return {
+					id: category_id,
+					name: category.name,
+					color: category_data.colors[category.color] ? category.color : null,
+				};
+			}
+			let set_category_color = function(node, color){
+				if(color){
+					node.style.setProperty('--category-color', category_data.colors[color]);
+				} else {
+					node.style.removeProperty('--category-color');
+				}
+			}
+			let render_category_footers = function(){
+				document.querySelectorAll('.category_footer').forEach(function(footer){
+					const category = get_card_category(footer.dataset.card_id);
+					footer.querySelector(':scope > span').textContent = category ? category.name : '';
+					footer.classList.toggle('has_category', category !== null);
+					set_category_color(footer, category ? category.color : null);
+				});
+			}
+			// reset_input: on success, set input back to the card's (new) category name
+			let send_category = function(action, data, reset_input){
+				fetch(category_form.dataset.api_url + action, {
+					'method': 'post',
+					'body': JSON.stringify(data),
+				})
+				.then((response) => {
+					if (!response.ok) {
+						throw new Error(`HTTP error: ${response.status}`);
+					}
+					return response.json();
+				})
+				.then((json_data) => {
+					category_error.textContent = json_data.error ? json_data.error_message : '';
+					if(json_data.category_data){
+						category_data = json_data.category_data;
+						render_category_footers();
+						render_category_picker(reset_input && !json_data.error);
+					}
+				})
+				.catch((error) => {
+					category_error.textContent = error;
+				});
+			}
+			let assign_category = function(category_name){
+				send_category('assign', {
+					'card_id': category_card_id_input.value,
+					'category_name': category_name,
+				}, true);
+			}
+			let render_category_picker = function(reset_input){
+				const current = get_card_category(category_card_id_input.value);
+
+				if(reset_input){
+					category_input.value = current ? current.name : '';
+				}
+				category_input.placeholder = current ? 'Delete category' : 'New category';
+				category_submit_button.innerHTML = current ? check_svg : plus_svg;
+				category_submit_button.setAttribute('aria-label', current ? 'Rename category' : 'Add category');
+
+				category_list.textContent = '';
+				let no_category_swatch = document.createElement('button');
+				no_category_swatch.type = 'button';
+				no_category_swatch.classList.add('category_swatch', 'no_color');
+				no_category_swatch.title = 'No category';
+				no_category_swatch.setAttribute('aria-label', 'No category');
+				no_category_swatch.setAttribute('aria-pressed', current ? 'false' : 'true');
+				if(current){
+					no_category_swatch.addEventListener('click', function(){
+						assign_category('');
+					});
+				} else {
+					no_category_swatch.innerHTML = check_svg;
+				}
+				category_list.append(no_category_swatch);
+
+				Object.entries(category_data.categories)
+					.sort((a, b) => a[1].name.localeCompare(b[1].name))
+					.forEach(function([category_id, category]){
+						let chip = document.createElement('button');
+						chip.type = 'button';
+						chip.classList.add('category_chip');
+						let chip_label = document.createElement('span');
+						chip_label.textContent = category.name;
+						chip.append(chip_label);
+						chip.title = category.name;
+						chip.setAttribute('aria-pressed', current && current.id === category_id ? 'true' : 'false');
+						set_category_color(chip, category_data.colors[category.color] ? category.color : null);
+						chip.addEventListener('click', function(){
+							assign_category(category.name);
+						});
+						category_list.append(chip);
+					});
+
+				category_colors.textContent = '';
+				category_colors.hidden = current === null;
+				if(current){
+					['', ...Object.keys(category_data.colors)].forEach(function(color){
+						let swatch = document.createElement('button');
+						swatch.type = 'button';
+						swatch.classList.add('category_swatch');
+						if(color === ''){
+							swatch.classList.add('no_color');
+						}
+						set_category_color(swatch, color);
+						const label = color === '' ? 'No color' : color;
+						swatch.title = label;
+						swatch.setAttribute('aria-label', label);
+						const is_selected = (current.color ?? '') === color;
+						swatch.setAttribute('aria-pressed', is_selected ? 'true' : 'false');
+						if(is_selected){
+							swatch.innerHTML = check_svg;
+						}
+						swatch.addEventListener('click', function(){
+							send_category('set_color', {
+								'category_id': current.id,
+								'color': color,
+							}, false);
+						});
+						category_colors.append(swatch);
+					});
+				}
+			}
+
+			document.querySelectorAll('.category_footer').forEach(function(footer){
+				footer.addEventListener('click', function(){
+					category_card_id_input.value = footer.dataset.card_id;
+					category_error.textContent = '';
+					render_category_picker(true);
+				});
+			});
+			category_submit_button.addEventListener('click', function(e){
+				e.preventDefault();
+				const current = get_card_category(category_card_id_input.value);
+				const category_name = category_input.value.trim();
+				if(current === null){
+					if(category_name !== ''){
+						assign_category(category_name);
+					}
+					return;
+				}
+				if(category_name === ''){
+					const card_count = Object.values(category_data.cards).filter((category_id) => category_id === current.id).length;
+					if(confirm('Delete category "' + current.name + '"? It will be removed from ' + card_count + ' card(s).')){
+						send_category('delete', {'category_id': current.id}, true);
+					}
+					return;
+				}
+				if(category_name !== current.name){
+					send_category('rename', {
+						'category_id': current.id,
+						'category_name': category_name,
+					}, true);
+				}
+			});
+		}
+
 		// UTILS //
 			// Toggle
 		const main_overlay = document.querySelector('#main_overlay');
@@ -287,8 +465,8 @@
 					} else {
 						show(main_overlay);
 						show(target);
-						let first_input = target.querySelector('input:not([hidden])');
-						if(first_input){
+						let first_input = target.querySelector('input:not([type="hidden"])');
+						if(first_input && !target.hasAttribute('data-toggle-no-focus')){
 							first_input.focus();
 						}
 					}

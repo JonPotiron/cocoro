@@ -38,19 +38,21 @@ $htmlRenderer = new HtmlRenderer($environment);
 // var_dump($path);
 if(!empty($path)){
 	// Display one card
-	$file_path = ROOT_PATH.'public/cards/'.$path.'.md';
-	if(file_exists($file_path)){
-		$markdown = file_get_contents($file_path);
+	if(\Card::exists($path)){
+		$markdown = file_get_contents(\Card::get_file_path($path));
 		$document = $parser->parse($markdown);
 		$card_title = \Helper\CommonmarkTreeModificator::extract_h1($document);
 
 		$content = \Helper\Template::parse_template('card.html',[
 			'CARD_ID' => $path,
 			'CARD_TITLE' => $card_title,
+			'AVATAR_URL' => \Card::get_avatar_url($path,$card_title),
 			// 'CARD_CONTENT' => $converter->convert(file_get_contents($file_path))->getContent(),
 			'CARD_CONTENT' => $htmlRenderer->renderDocument($document),
 			'ADD_ITEM_URL' => HOST.'api/card/add_item/',
 			'SAVE_CARD_URL' => HOST.'api/card/save/',
+			'CATEGORY_FOOTER' => \Category::render_footer($path),
+			'CATEGORY_FORM' => \Category::render_form(),
 		]);
 	} else {
 		$content = \Helper\Template::parse_template('empty_card.html',[
@@ -66,21 +68,18 @@ if(!empty($path)){
 		$markdown = file_get_contents($card->full_path);
 		$document = $parser->parse($markdown);
 		$card_title = \Helper\CommonmarkTreeModificator::extract_h1($document);
-		// $svg = \Helper\Image::generate_github_like_avatar($card_title);
-		$img_relative_path = 'public/cards/'.$card->name.'.png';
-		if(!file_exists(ROOT_PATH.$img_relative_path)){
-			\Helper\Image::generate_github_like_avatar($card_title,ROOT_PATH.$img_relative_path);
-		}
 		$cards_content .= \Helper\Template::parse_template('deck.item.html',[
 			// 'TITLE' => $card->name,
 			'TITLE' => $card_title,
 			'CARD_URL' => HOST.$card->name,
-			'AVATAR_URL' => HOST.$img_relative_path,
+			'AVATAR_URL' => \Card::get_avatar_url($card->name,$card_title),
+			'CATEGORY_FOOTER' => \Category::render_footer($card->name),
  		]);
 	}
 	$content = \Helper\Template::parse_template('deck.html',[
 		'DECK' => $cards_content,
 		'ADD_CARD_URL' => HOST.'api/deck/add_card',
+		'CATEGORY_FORM' => \Category::render_form(),
 	]);
 }
 
@@ -108,7 +107,7 @@ $js = file_get_contents('public/build/js/cocoro.min.js');
 if($js === false){
 	exit('js file not found');
 }
-$HTML = preg_replace('/{JS}/',$js_lib.$js.$specific_js,$HTML);
+$HTML = strtr($HTML,['{JS}' => $js_lib.$js.$specific_js]);
 
 // Insert CSS
 $css_normalize = file_get_contents('public/lib/normalize.css');
@@ -119,7 +118,7 @@ $css = file_get_contents('public/build/css/cocoro.css');
 if($css === false){
 	exit('css file not found');
 }
-$HTML = preg_replace('/{CSS}/',$css_normalize.$css,$HTML);
+$HTML = strtr($HTML,['{CSS}' => $css_normalize.$css]);
 
 
 // Generate HTML file

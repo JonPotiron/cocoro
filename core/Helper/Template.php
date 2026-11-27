@@ -7,16 +7,15 @@ class Template {
 		if($content === false){
 			exit($template_path.' template file not found');
 		}
-		$vars = array_merge(
-			[
-				'HOST' => HOST,
-				'LOGO_CONTENT' => file_get_contents(ROOT_PATH.'public/img/cocoro_logo.svg'),
-			],
-			$vars
-		);
-		foreach($vars as $var_key => $var_value){
-			$content = preg_replace('/{'.preg_quote($var_key).'}/',$var_value,$content);
+		$default_vars = ['HOST' => HOST];
+		if(str_contains($content,'{LOGO_CONTENT}')){
+			$default_vars['LOGO_CONTENT'] = file_get_contents(ROOT_PATH.'public/img/cocoro_logo.svg');
 		}
-		return $content;
+		// strtr: single pass, so inserted values are never re-parsed, and "$1" or "\" in values are kept as is
+		$replacements = [];
+		foreach(array_merge($default_vars,$vars) as $var_key => $var_value){
+			$replacements['{'.$var_key.'}'] = $var_value;
+		}
+		return strtr($content,$replacements);
 	}
 }

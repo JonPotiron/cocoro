@@ -1,0 +1,18 @@
+<div data-toggle-target-id="category_form_wrapper" data-toggle-no-focus class="form_wrapper invisible">
+	<form action="{CATEGORY_API_URL}assign" name="category_form" data-api_url="{CATEGORY_API_URL}">
+		<div class="input_group">
+			<input type="text" value="" name="category_name" placeholder="New category" autocomplete="off" />
+			<input type="hidden" name="card_id" value="" />
+			<button name="submit_category" type="submit">
+				<svg width="256" height="256" version="1.1" viewBox="0 0 256 256" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="m113.5 58v55.5h-55.5v29h55.5v55.5h29v-55.5h55.5v-29h-55.5v-55.5z" /></svg>
+			</button>
+			<button type="button" data-toggle-target="category_form_wrapper" class="phantom">
+				<svg width="256" height="256" version="1.1" viewBox="0 0 256 256" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="m167.24 68.249-39.244 39.244-39.244-39.244-20.506 20.506 39.244 39.244-39.244 39.244 20.506 20.506 39.244-39.244 39.244 39.244 20.506-20.506-39.244-39.244 39.244-39.244z" /></svg>
+			</button>
+		</div>
+		<div class="utils_error"></div>
+		<div class="category_list"></div>
+		<div class="category_colors" hidden></div>
+	</form>
+</div>
+<script type="application/json" id="category_data">{CATEGORY_DATA}</script>

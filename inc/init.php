@@ -43,9 +43,10 @@ ini_set('include_path',ini_get('include_path').PATH_SEPARATOR.implode(PATH_SEPAR
 // set autoload function
 function autoloadcore($class_name) {
 	// set namespace as dir path
-	$class_path = str_replace('\\','/',$class_name);
-	if(stream_resolve_include_path($class_path.'.php')){
-		require_once $class_path.'.php';
+	// Absolute path (not include_path): server include_path comes first and may hold same-named files (e.g. PEAR's Config.php)
+	$class_file = ROOT_PATH.'core/'.str_replace('\\','/',$class_name).'.php';
+	if(is_file($class_file)){
+		require_once $class_file;
 	}
 }
 spl_autoload_register('autoloadcore');

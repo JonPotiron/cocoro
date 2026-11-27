@@ -11,6 +11,11 @@ switch($action){
 			$JSON['error_message'] = 'Card id is empty';
 			break;
 		}
+		if(!\Card::is_valid_id($card_id)){
+			$JSON['error'] = true;
+			$JSON['error_message'] = 'Invalid card id';
+			break;
+		}
 		if(empty($item_content)){
 			$JSON['error'] = true;
 			$JSON['error_message'] = 'Can\'t set an empty item';
@@ -20,6 +25,7 @@ switch($action){
 		if(!file_exists($file_path)){
 			$JSON['error'] = true;
 			$JSON['error_message'] = 'Card file does not exist';
+			break;
 		}
 		$item_content = "\n".'- [ ] '.$item_content;
 		if(!file_put_contents($file_path,$item_content,FILE_APPEND)){
@@ -39,6 +45,11 @@ switch($action){
 			$JSON['error_message'] = 'Card id is empty';
 			break;
 		}
+		if(!\Card::is_valid_id($card_id)){
+			$JSON['error'] = true;
+			$JSON['error_message'] = 'Invalid card id';
+			break;
+		}
 		if(empty($card_content)){
 			$JSON['error'] = true;
 			$JSON['error_message'] = 'Can\'t set an empty card';
@@ -48,6 +59,7 @@ switch($action){
 		if(!file_exists($file_path)){
 			$JSON['error'] = true;
 			$JSON['error_message'] = 'Card file does not exist';
+			break;
 		}
 		if(!file_put_contents($file_path,$card_content)){
 			$JSON['error'] = true;

@@ -1,8 +1,6 @@
 @use 'sass:math';
 @use 'sass:color';
 
-$readable_block_max_width: 40rem;
-
 :root {
 	--cycle-progression: 0;
 	--brand-color: #f93;
@@ -10,10 +8,15 @@ $readable_block_max_width: 40rem;
 	--card-background-color: #fff;
 	--overlay-background-color: hsla(17, 14%, 10%, 0.192);
 	--box-radius: 9px;
-	--gap-s: 0.5em;
-	--gap-l: 1em;
+	--gap-s: 0.5rem;
+	--gap-l: 1rem;
+	--readable-block-max-width: 40rem;
 	--font-size-s: 0.8em;
 	--font-size-l: 1.2em;
+	// Modular scale for headings, in em so they follow body's clamp()
+	--type-ratio: 1.2;
+	--input-height: 2.6em;
+	--swatch-size: 2.2em;
 }
 body {
 	font: 100%/1.5 sans-serif;
@@ -25,6 +28,21 @@ body {
 }
 form {
 	margin: 0;
+}
+h1, h2, h3, h4, h5, h6 {
+	line-height: 1.2;
+}
+h1 {
+	font-size: calc(1em * var(--type-ratio) * var(--type-ratio) * var(--type-ratio));
+}
+h2 {
+	font-size: calc(1em * var(--type-ratio) * var(--type-ratio));
+}
+h3 {
+	font-size: calc(1em * var(--type-ratio));
+}
+h4, h5, h6 {
+	font-size: 1em;
 }
 
 /* UTILS */
@@ -48,6 +66,9 @@ form {
 		width: 100%;
 		height: 100%;
 	}
+}
+.fs-s {
+	font-size: var(--font-size-s);
 }
 a {
 	cursor: pointer;
@@ -101,7 +122,8 @@ input[type="checkbox"].custom_checkbox {
 }
 input[type="text"] {
 	width: 100%;
-	padding: 0.5rem 1rem;
+	height: var(--input-height);
+	padding: 0 1em;
 	border-radius: 5000vw;
 	border-width: 1px;
 	border-style: solid;
@@ -116,7 +138,7 @@ input[type="text"] {
 }
 .input_group {
 	display: flex;
-	gap: 0.5rem;
+	gap: var(--gap-s);
 	width: 100%;
 }
 
@@ -128,10 +150,8 @@ button[type="reset"],
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 0.5em;
+	padding: 0; 
 	border-radius: 5000vw;
-	font-size: 1em;
-	line-height: 1.2;
 	font-weight: 600;
 	border-style: solid;
 	border-width: 1px;
@@ -150,7 +170,7 @@ button[type="reset"],
 		// background-color: var(--brand-color);
 		outline-color: var(--brand-color);
 		outline-style: solid;
-		outline-width: 2px ;
+		outline-width: 2px;
 	}
 	&.phantom {
 		background: rgba(0,0,0,0.04);
@@ -167,8 +187,8 @@ li:has(.custom_checkbox){
 	list-style: none;
 	display: flex;
 	align-items: center;
-	gap: 0.5em;
-	margin: 0 0 0.5em 0;
+	gap: var(--gap-s);
+	margin: 0 0 var(--gap-s) 0;
 }
 
 /* MAIN BLOCKS */
@@ -177,9 +197,6 @@ li:has(.custom_checkbox){
 	// background: #fff;
 	height: 100dvh;
 	width: 100dvw;
-	// display: flex;
-	// // align-items: center;
-	// justify-content: center;
 
 	display: grid;
 	grid-template-columns: auto 1fr auto;
@@ -290,15 +307,14 @@ li:has(.custom_checkbox){
 .utils {
 	button,
 	.button {
-		width: 2em;
-		height: 2em;
+		width: var(--input-height);
+		height: var(--input-height);
 		flex-grow: 0;
 		flex-shrink: 0;
 		border-radius: 50%;
-		font-size: 1.3em;
 		line-height: 1;
 		> svg {
-			height: 100%;
+			height: 60%;
 		}
 	}
 	.form_wrapper {
@@ -309,19 +325,15 @@ li:has(.custom_checkbox){
 		width: 100%;
 		background: var(--main-background-color);
 		> form {
-			// display: flex;
-			// align-items: center;
-			// justify-content: center;
-			// gap: 0.5em;
 			margin: 0 auto;
 			width: 100%;
-			max-width: $readable_block_max_width;
+			max-width: var(--readable-block-max-width);
 			padding: 1em;
 		}
 	}
 	.utils_error {
 		font-size: var(--font-size-s);
-		padding: 0 1rem;
+		padding: 0 var(--gap-l);
 	}
 }
 
@@ -344,52 +356,132 @@ li:has(.custom_checkbox){
 	max-width: calc((var(--deck-col) * var(--card-width)) + ((var(--deck-col) - 1) * var(--deck-gap)));
 	> .item {
 		width: var(--card-width);
-		max-width: calc(50% - (var(--deck-gap) /2 ));
+		max-width: 100%;
 		border-width: 1px;
 		border-style: solid;
 		border-color: rgba(0,0,0,0.12) rgba(0,0,0,0.16) rgba(0,0,0,0.2) rgba(0,0,0,0.16);
 		border-radius: var(--box-radius);
 		background-color: var(--card-background-color);
-		padding: 1em;
 		overflow: hidden;
 		line-height: 1.2;
 		transform: scale(1);
 		transition: transform ease-out 0.16s;
 		display: flex;
-		align-items: first baseline;
-		> img {
-			--img-size: 2em;
-			width: var(--img-size);
-  			height: var(--img-size);
-			flex-shrink: 0;
-			flex-grow: 0;
-			margin-right: var(--gap-s);
-			// Re-align
+		flex-direction: column;
+		--img-size: 2em;
+		> .body {
 			position: relative;
-			top: calc(var(--img-size) * 0.35);
-			margin-top: calc(-1 * var(--img-size) * 0.35);
-			margin-bottom: calc(var(--img-size) * 0.35);
-			border-radius: 50%;
+			flex-grow: 1;
+			padding: var(--gap-l);
+			> img {
+				position: absolute;
+				z-index: 2;
+				right: var(--gap-s);
+				bottom: 0;
+				transform: translateY(50%);
+				width: var(--img-size);
+				height: var(--img-size);
+				border: 1px solid rgba(0,0,0,0.16);
+				border-radius: 50%;
+				// Clicks go through to link (body half) or footer (footer half)
+				pointer-events: none;
+			}
+			> a {
+				&:visited {
+					color: #000;
+				}
+			}
 		}
-		> a {
-			&:visited {
-				color: #000;
+		> .category_footer {
+			// Above .expanded_link::after which covers the whole item
+			position: relative;
+			z-index: 1;
+			display: block;
+			width: 100%;
+			// height: 2.2em;
+			line-height: 2.2em;
+			padding: 0.2rem 1rem;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			border-width: 1px 0 0 0;
+			border-color: rgba(0,0,0,0.08);
+			border-radius: 0;
+			font-size: var(--font-size-s);
+			text-align: left;
+			// No category (empty name span): non-breaking space keeps the same height as a filled footer
+			> span:empty::before {
+				content: '\00a0';
+			}
+			&:hover {
+				transform: none;
+				box-shadow: inset 0 0 0 100vmax rgba(0,0,0,0.05);
 			}
 		}
 		&:hover,
 		&:focus-within {
 			transform: scale(1.02);
 		}
+		@media only screen and (min-width: 50ex) {
+			max-width: calc(50% - (var(--deck-gap) /2 ));
+		}
 	}
 }
 
 /* CARD VIEW */
+#main_wrapper.card_view {
+	grid-template-rows: auto auto 1fr auto;
+	grid-template-areas:
+		"header_left header_meta header_right"
+		"center_header center_header center_header"
+		"card card card"
+		"main_utils main_utils main_utils";
+	> #center_header {
+		padding-top: 0;
+	}
+	> #card_wrapper {
+		grid-area: card;
+	}
+}
+
+#header_meta {
+	grid-area: header_meta;
+	min-width: 0;
+	display: flex;
+	justify-content: flex-start;
+	align-items: center;
+	gap: var(--gap-s);
+	padding: var(--gap-l) var(--gap-l) var(--gap-l) 0;
+	> img {
+		flex-shrink: 0;
+		width: var(--input-height);
+		height: var(--input-height);
+		border: 1px solid rgba(0,0,0,0.16);
+		border-radius: 50%;
+	}
+	> .category_footer {
+		display: block;
+		min-width: 6em;
+		height: var(--input-height);
+		line-height: calc(var(--input-height) - 2px);
+		padding: 0 1em;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		border-style: dashed;
+		&.has_category {
+			border-style: solid;
+		}
+		> span:empty::before {
+			content: '\00a0';
+		}
+	}
+}
 #center_header {
 	h1 {
 		margin: 0 auto;
 		width: 100%;
-		max-width: $readable_block_max_width;
-		line-height: 1.2;
+		max-width: var(--readable-block-max-width);
 	}
 }
 #card_wrapper {
@@ -399,9 +491,71 @@ li:has(.custom_checkbox){
 	overflow-y: scroll;
 	margin: 0 auto;
 	width: 100%;
-	max-width: $readable_block_max_width;
-	@media only screen and (min-width: ($readable_block_max_width + 3rem)) {
+	max-width: var(--readable-block-max-width);
+	// 43rem = --readable-block-max-width + 3rem (CSS variables are not allowed in media queries)
+	@media only screen and (min-width: 43rem) {
 		padding-left: 0;
 		padding-right: 0;
+	}
+}
+
+/* CATEGORIES */
+// --category-color is set inline from the palette in \Category::COLORS (core/Category.php)
+button.category_footer,
+button.category_chip {
+	color: #000;
+	font-weight: normal;
+	background-color: var(--card-background-color);
+	&.has_category {
+		background-color: var(--category-color, var(--main-background-color));
+	}
+}
+button.category_footer:not(.has_category) {
+	background-image: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(0,0,0,0.05) 6px 8px);
+}
+.category_chip:not(.phantom) {
+	background-color: var(--category-color, var(--main-background-color));
+}
+.category_list,
+.category_colors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--gap-s);
+	padding-top: var(--gap-s);
+	&[hidden] {
+		display: none;
+	}
+}
+.category_colors {
+	padding-top: var(--gap-l);
+}
+.utils .category_chip {
+	display: flex;
+	width: auto;
+	max-width: 100%;
+	height: var(--swatch-size);
+	padding: 0 1em;
+	border-radius: 5000vw;
+	> span {
+		font-size: var(--font-size-s);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}
+.utils .category_swatch {
+	font-size: 1em;
+	width: var(--swatch-size);
+	height: var(--swatch-size);
+	background-color: var(--category-color, #fff);
+	&.no_color {
+		background-image: linear-gradient(to top right, transparent calc(50% - 1px), rgba(0,0,0,0.16) 50%, transparent calc(50% + 1px));
+	}
+}
+.utils .category_chip,
+.utils .category_swatch {
+	&[aria-pressed="true"] {
+		outline: 2px solid rgba(0,0,0,0.16);
+		outline-offset: 0;
 	}
 }

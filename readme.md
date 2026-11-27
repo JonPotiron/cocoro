@@ -12,7 +12,8 @@ The todolist for the lighthearted
 - [ ] Add meta robot noindex nofollow
 - [ ] Add "app mode" with localStorage save and asynchronous save to the server
 - [ ] Design "empty card" (i.e. 404)
-- [ ] `deck view` Order cards in  : alphabetical ASC / date DESC
+- [x] `deck view` Group cards in categories
+- [ ] `deck view` Order cards in : alphabetical ASC / DESC, date (last update) ASC / DESC, categories  
 - [x] `deck view` Generate Github like icons for each card
 - [x] `deck view` Get title from card content instead of card name
 - [ ] `card view` Order tasks in  : checked after not checked
@@ -23,4 +24,4 @@ The todolist for the lighthearted
 
 ### Debug
 - [ ] Empty tasks 
-- [ ] 100dvh with open keyboard on Android doesn't work (what about ios ?) : grid problem ? display absolute problem ?)
+- [ ] 100dvh with open keyboard on Android doesn't work (what about ios ?) : grid problem ? display absolute problem ?
