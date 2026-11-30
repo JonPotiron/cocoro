@@ -9,14 +9,14 @@ The todolist for the lighthearted
 - [ ] Add simple login system :
 	- config item for setting public/private deck
 	- private deck protected behind simple password saved in an .htpasswd like file
-- [ ] Add meta robot noindex nofollow
+- [x] Add meta robot noindex nofollow
 - [ ] Add "app mode" with localStorage save and asynchronous save to the server
 - [ ] Design "empty card" (i.e. 404)
 - [x] `deck view` Group cards in categories
 - [ ] `deck view` Order cards in : alphabetical ASC / DESC, date (last update) ASC / DESC, categories  
 - [x] `deck view` Generate Github like icons for each card
 - [x] `deck view` Get title from card content instead of card name
-- [ ] `card view` Order tasks in  : checked after not checked
+- [ ] `card view` Order tasks in : checked after not checked
 - [ ] `card view` Delete button per task
 - [ ] `card view` Title edit
 - [ ] `card view` Delete (archive ?) card
