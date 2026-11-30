@@ -20,8 +20,8 @@ The todolist for the lighthearted
 - [ ] `card view` Delete button per task
 - [ ] `card view` Title edit
 - [ ] `card view` Delete (archive ?) card
+- [ ] `card view` Add "full markdown edit" ?
 
 
 ### Debug
-- [ ] Empty tasks 
 - [ ] 100dvh with open keyboard on Android doesn't work (what about ios ?) : grid problem ? display absolute problem ?

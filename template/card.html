@@ -22,11 +22,10 @@
 	<div id="main_utils" class="utils">
 		<a href="{HOST}" id="logo" class="push_left">{LOGO_CONTENT}</a>
 		<div data-toggle-target-id="add_item_form_wrapper" class="form_wrapper invisible">
-			<form action="{ADD_ITEM_URL}" name="add_item_form">
+			<form action="{SAVE_CARD_URL}" name="add_item_form">
 				<div class="input_group">
 					<input type="text" value="" name="item_content" placeholder="Set an item" required />
-					<input type="hidden" name="card_id" value="{CARD_ID}" />
-					<button name="add_item" type="submit" data-url="{ADD_ITEM_URL}">
+					<button name="add_item" type="submit">
 						<svg width="256" height="256" version="1.1" viewBox="0 0 256 256" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="m113.5 58v55.5h-55.5v29h55.5v55.5h29v-55.5h55.5v-29h-55.5v-55.5z" /></svg>
 					</button>
 					<button type="button" data-toggle-target="add_item_form_wrapper" class="phantom">

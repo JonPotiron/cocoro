@@ -93,7 +93,10 @@ input[type="checkbox"].custom_checkbox {
 	& + .custom_checkbox_placeholder {
 		width: 1.3em;
 		height: 1.3em;
+		position: relative;
+		top: 0.1em;
 		background: #fff;
+		flex-shrink: 0;
 		display: inline-flex;
 		justify-content: center;
 		align-items: center;
@@ -186,9 +189,16 @@ ul {
 li:has(.custom_checkbox){
 	list-style: none;
 	display: flex;
-	align-items: center;
+	align-items: start;
 	gap: var(--gap-s);
 	margin: 0 0 var(--gap-s) 0;
+	> .custom_checkbox_placeholder {
+		flex-shrink: 0;
+	}
+	> .li_content {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
 }
 
 /* MAIN BLOCKS */

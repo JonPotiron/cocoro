@@ -39,17 +39,13 @@ $htmlRenderer = new HtmlRenderer($environment);
 if(!empty($path)){
 	// Display one card
 	if(\Card::exists($path)){
-		$markdown = file_get_contents(\Card::get_file_path($path));
-		$document = $parser->parse($markdown);
-		$card_title = \Helper\CommonmarkTreeModificator::extract_h1($document);
+		$card = \Card::render(file_get_contents(\Card::get_file_path($path)));
 
 		$content = \Helper\Template::parse_template('card.html',[
 			'CARD_ID' => $path,
-			'CARD_TITLE' => $card_title,
-			'AVATAR_URL' => \Card::get_avatar_url($path,$card_title),
-			// 'CARD_CONTENT' => $converter->convert(file_get_contents($file_path))->getContent(),
-			'CARD_CONTENT' => $htmlRenderer->renderDocument($document),
-			'ADD_ITEM_URL' => HOST.'api/card/add_item/',
+			'CARD_TITLE' => $card['title'],
+			'AVATAR_URL' => \Card::get_avatar_url($path,$card['title']),
+			'CARD_CONTENT' => $card['html'],
 			'SAVE_CARD_URL' => HOST.'api/card/save/',
 			'CATEGORY_FOOTER' => \Category::render_footer($path),
 			'CATEGORY_FORM' => \Category::render_form(),

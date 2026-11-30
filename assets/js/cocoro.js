@@ -1,6 +1,7 @@
 (function (window, undefined) {
 	// Utils
 	var turndownService;
+	var inline_turndown_service;
 
 	function formData_to_json(formData){
 		let object = {};
@@ -87,7 +88,7 @@
 		if(!editable_node){
 			return;
 		}
-		editable_node.innerText = turndownService.turndown(editable_node.innerHTML);
+		editable_node.innerText = editable_node.closest('li').dataset.markdown ?? inline_turndown_service.turndown(editable_node.innerHTML);
 	}
 	function render_edited_item(event){
 		const editable_node = event.target.closest('.li_content');
@@ -98,19 +99,25 @@
 		let content_parts = editable_node.innerText.split(/\n/);
 
 		// Remove first and set content
-		let first_content = content_parts.shift();
-		editable_node.innerHTML = marked.parseInline(first_content.replace(/(\t|\s{2,})/gm, ' ').trim());
+		let first_content = content_parts.shift().replace(/(\t|\s{2,})/gm, ' ').trim();
+		let parent_li = editable_node.closest('li');
+		parent_li.dataset.markdown = first_content;
+		editable_node.innerHTML = marked.parseInline(first_content);
 
 		// Foreach (not first) => add a custom li
 		content_parts.reverse();
-		let parent_li = editable_node.closest('li');
 		content_parts.forEach(function(content_part){
-			if(content_part.trim() !== ''){
+			content_part = content_part.replace(/(\t|\s{2,})/gm, ' ').trim();
+			if(content_part !== ''){
 				let new_li = document.createElement('li');
-				new_li.innerHTML = marked.parseInline(content_part.replace(/(\t|\s{2,})/gm, ' ').trim());
+				new_li.dataset.markdown = content_part;
+				new_li.innerHTML = marked.parseInline(content_part);
 				parent_li.after(new_li);
 			}
 		});
+		if(first_content === ''){
+			parent_li.remove();
+		}
 
 		format_card_html(event.currentTarget);
 	}
@@ -173,38 +180,54 @@
 		const add_item_input = document.querySelector('input[name="item_content"]');
 		const add_item_button = document.querySelector('button[name="add_item"]');
 		const card_wrapper = document.querySelector('#card_wrapper');
-		if(add_item_form && add_item_button){
+		const save_card_button = document.querySelector('button[name="save_card"]');
+		// Saves the card as displayed, so pending edits are kept when an item is added
+		let save_card = function(new_item_content){
+			let card_content = '# '+document.querySelector('#center_header h1').textContent+"\r\n"+turndownService.turndown(card_wrapper);
+			if(new_item_content){
+				card_content += "\n- [ ] "+new_item_content;
+			}
+			return fetch(
+				save_card_button.getAttribute('data-url'),
+				{
+					'method': 'post',
+					'body': JSON.stringify({
+						'card_content': card_content,
+						'card_id': card_wrapper.getAttribute('data-card_id'),
+					}),
+				}
+			)
+			.then((response) => {
+				if (!response.ok) {
+					throw new Error(`HTTP error: ${response.status}`);
+				}
+				return response.json();
+			})
+			.then((json_data) => {
+				if(json_data.error){
+					throw new Error(json_data.error_message);
+				}
+				card_wrapper.innerHTML = json_data.card_content;
+				format_card_html(card_wrapper);
+			});
+		}
+		if(add_item_form && add_item_button && save_card_button && card_wrapper){
 			add_item_button.addEventListener('click',function(e){
 				e.preventDefault();
-				let data = new FormData(add_item_form);
-				fetch(
-					this.getAttribute('data-url'),
-					{
-						'method': 'post',
-						'body': formData_to_json(data),
-					}
-				)
-				.then((response) => {
-					if (!response.ok) {
-						throw new Error(`HTTP error: ${response.status}`);
-					}
-					return response.json();
-				})
-				.then((json_data) => {
-					// console.log(json_data);
-					if(json_data.error){
-						main_utils_ajax_error_message.textContent = json_data.error_message;
-					} else if(json_data.card_content !== '' && card_wrapper){
-						card_wrapper.innerHTML = json_data.card_content;
-						format_card_html(card_wrapper);
-						add_item_input.value = '';
-						hide(add_item_form_wrapper);
-						hide(main_overlay);
-						card_wrapper.scrollTop = card_wrapper.scrollHeight;
-					}
+				const item_content = add_item_input.value.trim();
+				if(item_content === ''){
+					main_utils_ajax_error_message.textContent = 'Can\'t set an empty item';
+					return;
+				}
+				save_card(item_content)
+				.then(() => {
+					add_item_input.value = '';
+					hide(add_item_form_wrapper);
+					hide(main_overlay);
+					card_wrapper.scrollTop = card_wrapper.scrollHeight;
 				})
 				.catch((error) => {
-					main_utils_ajax_error_message.textContent = error;
+					main_utils_ajax_error_message.textContent = error.message;
 				});
 			});
 		}
@@ -228,6 +251,15 @@
 				'headingStyle': 'atx',
 				'bulletListMarker': '-'
 			});
+			// Items keep the Markdown typed by the user (data-markdown) instead of converting their HTML back
+			turndownService.addRule('item_source', {
+				filter: function (node) {
+					return node.classList.contains('li_content') && node.parentNode.dataset.markdown !== undefined;
+				},
+				replacement: function (content, node) {
+					return node.parentNode.dataset.markdown;
+				}
+			});
 			turndownService.addRule('checkbox', {
 				filter: function (node, options) {
 					return (
@@ -236,43 +268,22 @@
 					);
 				},
 				replacement: function (content, node, options) {
-					return '['+(node.checked ? 'x' : ' ')+']';
+					return '['+(node.checked ? 'x' : ' ')+'] ';
 				}
 			});
+			// Items are read back with marked.parseInline, but Turndown has no inline mode.
+			// Its own escapes are kept; the leading sentinel char only stops its line-start ones (^#, ^-, ^1. ...) from matching.
+			inline_turndown_service = new TurndownService();
+			inline_turndown_service.escape = function(text){
+				return TurndownService.prototype.escape.call(this, '\u0000' + text).slice(1);
+			};
 		}
-		const save_card_button = document.querySelector('button[name="save_card"]');
 		if(save_card_button && card_wrapper) {
 			save_card_button.addEventListener('click',function(e){
 				e.preventDefault();
-
-				let data = {
-					'card_content': '# '+document.querySelector('#center_header h1').textContent+"\r\n"+turndownService.turndown(card_wrapper),
-					'card_id': card_wrapper.getAttribute('data-card_id'),
-				}
-				fetch(
-					this.getAttribute('data-url'),
-					{
-						'method': 'post',
-						'body': JSON.stringify(data),
-					}
-				)
-				.then((response) => {
-					if (!response.ok) {
-						throw new Error(`HTTP error: ${response.status}`);
-					}
-					return response.json();
-				})
-				.then((json_data) => {
-					// console.log(json_data);
-					if(json_data.error){
-						main_utils_ajax_error_message.textContent = json_data.error_message;
-					} else if(json_data.card_content !== '' && card_wrapper){
-						card_wrapper.innerHTML = json_data.card_content;
-						format_card_html(card_wrapper);
-					}
-				})
+				save_card()
 				.catch((error) => {
-					main_utils_ajax_error_message.textContent = error;
+					main_utils_ajax_error_message.textContent = error.message;
 				});
 			});
 		}

@@ -1,5 +1,28 @@
 <?php
+use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
+use League\CommonMark\Parser\MarkdownParser;
+use League\CommonMark\Renderer\HtmlRenderer;
+
 class Card {
+	/**
+	 * @return array ['title' => string, 'html' => string] Title is the first h1, removed from html
+	 */
+	public static function render(string $markdown): array
+	{
+		$environment = new Environment();
+		$environment->addExtension(new CommonMarkCoreExtension());
+		$environment->addExtension(new GithubFlavoredMarkdownExtension());
+		$document = (new MarkdownParser($environment))->parse($markdown);
+		$title = \Helper\CommonmarkTreeModificator::extract_h1($document);
+		\Helper\CommonmarkTreeModificator::add_list_items_source($document,$markdown);
+		return [
+			'title' => $title,
+			'html' => (new HtmlRenderer($environment))->renderDocument($document)->getContent(),
+		];
+	}
+
 	// Ids are used as file names: restricting chars prevents path traversal
 	public static function is_valid_id(string $card_id): bool
 	{
