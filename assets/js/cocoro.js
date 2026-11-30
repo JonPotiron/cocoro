@@ -79,38 +79,40 @@
 		const editable_nodes = card_wrapper_node.querySelectorAll('li > .li_content');
 		editable_nodes.forEach(function(editable_node){
 			editable_node.setAttribute('contenteditable','plaintext-only');
-			// Add event on editable nodes
-			if(editable_node.classList.contains('li_content')){
-				// editable_node.addEventListener('input', function() {
-				// 	need_to_fire_change_on_editable = true;
-				// });
-				editable_node.addEventListener('focusin', function() {
-					// Transform html as markdown
-					editable_node.innerText = turndownService.turndown(editable_node.innerHTML);
-				});
-				editable_node.addEventListener('focusout', function() {
-					// Split by newline
-					let content_parts = editable_node.innerText.split(/\n/);
+		});
+	}
 
-					// Remove first and set content
-					let first_content = content_parts.shift();
-					editable_node.innerHTML = marked.parseInline(first_content.replace(/(\t|\s{2,})/gm, ' ').trim());
+	function edit_item_as_markdown(event){
+		const editable_node = event.target.closest('.li_content');
+		if(!editable_node){
+			return;
+		}
+		editable_node.innerText = turndownService.turndown(editable_node.innerHTML);
+	}
+	function render_edited_item(event){
+		const editable_node = event.target.closest('.li_content');
+		if(!editable_node){
+			return;
+		}
+		// Split by newline
+		let content_parts = editable_node.innerText.split(/\n/);
 
-					// Foreach (not first) => add a custom li
-					content_parts.reverse();
-					let parent_li = editable_node.closest('li');
-					content_parts.forEach(function(content_part){
-						if(content_part.trim() !== ''){
-							let new_li = document.createElement('li');
-							new_li.innerHTML = marked.parseInline(content_part.replace(/(\t|\s{2,})/gm, ' ').trim());
-							parent_li.after(new_li);
-						}
-					});
+		// Remove first and set content
+		let first_content = content_parts.shift();
+		editable_node.innerHTML = marked.parseInline(first_content.replace(/(\t|\s{2,})/gm, ' ').trim());
 
-					format_card_html(card_wrapper);
-				});
+		// Foreach (not first) => add a custom li
+		content_parts.reverse();
+		let parent_li = editable_node.closest('li');
+		content_parts.forEach(function(content_part){
+			if(content_part.trim() !== ''){
+				let new_li = document.createElement('li');
+				new_li.innerHTML = marked.parseInline(content_part.replace(/(\t|\s{2,})/gm, ' ').trim());
+				parent_li.after(new_li);
 			}
 		});
+
+		format_card_html(event.currentTarget);
 	}
 
 	// On load
@@ -220,6 +222,8 @@
 		// Card display and save
 		if(card_wrapper){
 			format_card_html(card_wrapper);
+			card_wrapper.addEventListener('focusin', edit_item_as_markdown);
+			card_wrapper.addEventListener('focusout', render_edited_item);
 			turndownService = new TurndownService({
 				'headingStyle': 'atx',
 				'bulletListMarker': '-'
